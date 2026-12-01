@@ -61,3 +61,9 @@ package-data = {'utdf2gmns' = ['*.txt', '*.xls', '*.xlsx', '*.csv'], "test_data"
 
 # [tool.setuptools.package-data]
 # utdf2gmns = ['*.txt', '*.xls', '*.xlsx', '*.csv']
+
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
