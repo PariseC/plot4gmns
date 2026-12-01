@@ -6,7 +6,7 @@ div# Plot4GMNS: An open-source academic research tool for visualizing multimodal
 
 **Email:** cjh@bjtu.edu.cn, zanyangcui@outlook.com, luoxiangyong01@gmail.com
 
-<div align="center>
+<div align="center">
 
 [**Introduction**](#introduction)
 [**Beginner Quick Start**](#beginner-quick-start)
