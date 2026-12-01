@@ -1,5 +1,6 @@
 keplergl
 matplotlib
+numpy
 pandas
 seaborn
 Shapely

@@ -1,4 +1,4 @@
-# Plot4GMNS: An open-source academic research tool for visualizing multimodal networks for transportation system modeling and optimization
+div# Plot4GMNS: An open-source academic research tool for visualizing multimodal networks for transportation system modeling and optimization
 
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fa4f13889fb546afb83b1a174210e9cc)](https://app.codacy.com/gh/xyluo25/plot4gmns/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade) [![Downloads](https://static.pepy.tech/badge/plot4gmns)](https://pepy.tech/project/plot4gmns) [![PyPI version](https://badge.fury.io/py/plot4gmns.svg)](https://badge.fury.io/py/plot4gmns) [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/Naereen/StrapDown.js/graphs/commit-activity)[![Ask Me Anything !](https://img.shields.io/badge/Ask%20me-anything-1abc9c.svg)](https://GitHub.com/Naereen/ama)
 
@@ -6,91 +6,90 @@
 
 **Email:** cjh@bjtu.edu.cn, zanyangcui@outlook.com, luoxiangyong01@gmail.com
 
-## Table of Contents
+<div align="center>
 
-- [Plot4GMNS: An open-source academic research tool for visualizing multimodal networks for transportation system modeling and optimization](#plot4gmns-an-open-source-academic-research-tool-for-visualizing-multimodal-networks-for-transportation-system-modeling-and-optimization)
-  - [Table of Contents](#table-of-contents)
-  - [Introduction](#introduction)
-  - [Requirements](#requirements)
-  - [Install](#install)
-  - [Features](#features)
-  - [Usage](#usage)
-    - [Quickstart](#quickstart)
-    - [Advance Usage](#advance-usage)
-  - [Contributing](#contributing)
-  - [Contributors](#contributors)
-  - [Changelog](#changelog)
-    - [TODO LIST](#todo-list)
+[**Introduction**](#introduction)
+[**Beginner Quick Start**](#beginner-quick-start)
+[**Installation**](#installation)
+[**Features**](#features)
+[**Usage**](#usage)
+[**Call for Contributions**](#call-for-contributions)
+[**Contributors**](#contributors)
+
+</div>
 
 ## Introduction
 
-To enable rapid transportation modeling and optimization, as traffic management researchers, we provide this free open-source tool for visualizing multimodal networks. Based on GMNS data format by [Zepha foundation](https://zephyrtransport.org/), plot4gmns is designed for reading and plotting multimodal data sets including transportation network files, demand and agent trace files.
+Plot4GMNS visualizes transportation networks and travel demand from General Modeling Network Specification (GMNS) CSV files. It creates Matplotlib plots, PNG exports, and an interactive Kepler.gl map. [GMNS specification](https://github.com/zephyr-data-specs/GMNS)
 
-## Requirements
+<a name="quickstart"></a>
 
-- pandas
-- shapely
-- matplotlib
-- numpy
-- seaborn
-- scipy
-- chardet
-- keplergl==0.3.2
+## Beginner Quick Start
 
-## Install
+The tutorial uses the prepared `node.csv`, `link.csv`, `poi.csv`, `zone.csv`, and `demand.csv` in `datasets/Tempe`. If you need to create these files or prepare a different network, follow the separate guide. [Tempe data preparation guide](tutorial/how_to_prepare_plot4gmns_accepted_data.md)
 
-```python
-pip install plot4gmns
+From the repository root, install the dependencies in a Python 3.10 or later environment and run the tutorial. [Environment setup](#install)
+
+```sh
+python -m pip install -r requirements.txt
+python tutorial/plot4gmns_tutorial.py
 ```
 
-> Note
->
-> - For Windows users, the _pip_ method might fail to install some dependencies. If errors occur when you try to install any of those dependencies, try instead to pip install their .whl files, which can be downloaded from the Unoffical Windows Binaries for [Python Extension Packages](https://www.lfd.uci.edu/~gohlke/pythonlibs/).
+Open `plot4gmns_vis_map.html` in `build/plot4gmns-tutorial/p4g_fig_results` to explore the network. The same folder contains 13 PNGs, including the road map, zone map, and trip demand heatmap.
+
+Use the notebook to run one plot per cell. The manual explains how to read and customize the figures and troubleshoot common issues. [Python script](tutorial/plot4gmns_tutorial.py) · [Tempe notebook](tutorial/plot4gmns_toturial_notebook.ipynb) · [User manual (PDF)](docs/User%20Guide/plot4gmns_user_guide20261201.pdf) · [LaTeX source](docs/User%20Guide/plot4gmns_user_guide.tex)
+
+<img src="docs/media/tempe/interactive_map.png" width="800" alt="Tempe roads and points of interest in the Kepler.gl interface on a dark basemap"><br/>
+
+Tempe in Kepler.gl with the CARTO Dark Matter basemap. Map data © OpenStreetMap contributors. [CARTO basemaps](https://docs.carto.com/faqs/carto-basemaps) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
+
+<a name="requirements"></a>
+<a name="install"></a>
+
+## Installation
+
+To use `uv`, create a virtual environment with `uv venv --python 3.12`, activate it, and install the dependencies from the repository root. [Runtime dependencies](requirements.txt)
+
+```sh
+uv pip install -r requirements.txt
+```
+
+To install this checkout as a package, run `python -m pip install .` from the repository root. To install the published package from PyPI, use `python -m pip install plot4gmns`.
 
 ## Features
 
-* [x] **show GMNS data elements (coordinates or geometry included)
-* [X] **web-based network visualization**
-* [X] **show networks in different modes**
-* [X] **show network with given node types**
-* [X] **show network by given link types**
-* [X] **show network by given link attributes range**
-* [X] **show network by link attributes distribution**
-* [X] **show network with given POI types**
-* [X] **show network by poi attributes distribution**
-* [X] **show network demand matrix heatmap**
-* [X] **show network demand OD**
-* [X] ***Show only network elements of interest***
-* [X] ***Show different networks on one diagram***
-* [X] ***Set the drawing style***
+* [X]  **show GMNS data elements (coordinates or geometry included)**
+* [X]  **web-based network visualization**
+* [X]  **show networks in different modes**
+* [X]  **show network with given node types**
+* [X]  **show network by given link types**
+* [X]  **show network by given link attributes range**
+* [X]  **show network by link attributes distribution**
+* [X]  **show network with given POI types**
+* [X]  **show network by poi attributes distribution**
+* [X]  **show network demand matrix heatmap**
+* [X]  **show network demand OD**
+* [X]  ***Show only network elements of interest***
+* [X]  ***Show different networks on one diagram***
+* [X]  ***Set the drawing style***
 
 ## Usage
 
-Before starting, you must have prepared network files, including node.csv, link.csv, poi.csv, demand.csv, and zone.csv. The [osm2gmns](https://github.com/asu-trans-ai-lab/OSM2GMNS) package will help you quickly obtain node, link, and poi data, and the[ grid2demand](https://github.com/asu-trans-ai-lab/grid2demand) package will help you obtain network demand and zone information.
-
-### Quickstart
-
-**Step 0: generate multimodal network**
+The plotting examples use the same prepared Tempe data. From the repository root, start an interactive Python session and load the CSVs before trying individual plotting calls. The calls save titled PNGs in `p4g_fig_results` by default.
 
 ```python
 import plot4gmns as p4g
-mnet=p4g.generate_multi_network_from_csv(r'./datasets')
+
+mnet = p4g.generate_multi_network_from_csv("datasets/Tempe")
 ```
 
-> After executing the above command, you will get an Html file, as shown below. More visual operations are supported on the web site..
+The detailed network figures focus on central Tempe. The zone and demand views cover the full extract.
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/1674358532007.png?raw=true" width="800" height="600" alt=" "/><br/>
+### Network layers
 
-**Step 1: Show GMNS data elements ([GMNS DATA Elements](https://github.com/zephyr-data-specs/GMNS/tree/main/spec))
-
-> The supported data elements are: node, link, lane, zone, location, geometry, poi, movement, demand
+Plot4GMNS supports nodes, links, lanes, zones, locations, geometries, points of interest (POIs), movements, and demand. [GMNS data elements](https://github.com/zephyr-data-specs/GMNS/tree/main/spec)
 
 ```python
-# we can visualize GMNS elements and any combination of each data elements
-
-# GMNS specification: https://github.com/zephyr-data-specs/GMNS/tree/main/spec
-# For data elements including geometry: node, link, lane, zone, location, geometry, poi, movement, demand
-
 cf_node = p4g.show_gmns_nodes(mnet)
 cf_node.show()
 
@@ -100,15 +99,25 @@ cf_link.show()
 # you can also show the combined network
 cf_node_link = p4g.show_gmns_links(mnet, fig_obj=cf_node)
 cf_node_link.show()
+
+p4g.show_gmns_poi(mnet).show()
+if mnet.zone_loaded:
+    p4g.show_gmns_zones(mnet).show()
 ```
 
-<img src="https://github.com/xyluo25/plot4gmns/blob/main/docs/media/network_nodes.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_nodes.png" width="800" alt="GMNS nodes in central Tempe"><br/>
 
-<img src="https://github.com/xyluo25/plot4gmns/blob/main/docs/media/network_links.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_links.png" width="800" alt="GMNS road links in central Tempe"><br/>
 
-<img src="https://github.com/xyluo25/plot4gmns/blob/main/docs/media/network_links_combine.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_links_combine.png" width="800" alt="Tempe GMNS nodes overlaid with road links"><br/>
 
-**Step 2: show networks in different modes**
+<img src="docs/media/tempe/network_pois.png" width="800" alt="Points of interest in central Tempe"><br/>
+
+<img src="docs/media/tempe/network_zones.png" width="800" alt="GRID2DEMAND analysis zones for the Tempe network"><br/>
+
+### Travel modes
+
+Mode filters use the semicolon-separated `allowed_uses` values in `link.csv`. The prepared Tempe road network records `auto`.
 
 ```python
 # draw 'all' modes network and save to png file
@@ -117,36 +126,43 @@ cf = p4g.show_network_by_modes(mnet=mnet)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_mode.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_mode.png" width="800" alt="Central Tempe road links and points of interest for the prepared travel modes"><br/>
+
+The bicycle figure uses a separate Tempe export with `bike` in `allowed_uses`. Load a bicycle-enabled GMNS network before running this filter.
 
 ```python
 # show 'bike' mode network
-cf = p4g.show_network_by_modes(mnet=mnet,modes=['bike'])
-cf.show() # show the figure on the current window
+cf = p4g.show_network_by_modes(mnet=mnet, modes=['bike'])
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_bike_mode.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_bike_mode.png" width="800" alt="Central Tempe bicycle links from a bike-only OSM2GMNS export"><br/>
 
-**Step 3: show network with given node types**
+### Signalized intersections
+
+Use the `ctrl_type` values in `node.csv`. Tempe uses `signal` for traffic signals.
 
 ```python
-cf = p4g.show_network_by_node_types(mnet=mnet,ctrl_type=['traffic_signals','crossing'])
-cf.show()
+cf = p4g.show_network_by_node_types(mnet=mnet, ctrl_type=['signal'])
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_node_type.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_node_type.png" width="800" alt="Signalized intersections in central Tempe marked with red diamonds"><br/>
 
-**Step 4: show network by given link types**
+### Link types
 
 ```python
 # show network by given link types
-cf = p4g.show_network_by_link_types(mnet=mnet,link_types=['secondary','footway'])
+mnet.link.link_coords.clear()
+cf = p4g.show_network_by_link_types(mnet=mnet, link_types=["secondary", "tertiary"])
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_type.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_type.png" width="800" alt="Secondary and tertiary road links in central Tempe"><br/>
 
-**Step 5: show network by given link attributes range**
+### Link ranges
 
 ```python
 # show network by given link length range
@@ -154,7 +170,7 @@ cf = p4g.show_network_by_link_length(mnet=mnet,min_length=10,max_length=50)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_length.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_length.png" width="800" alt="Central Tempe links between 10 and 50 metres long"><br/>
 
 ```python
 # show network by given link lane range
@@ -162,7 +178,7 @@ cf = p4g.show_network_by_link_lanes(mnet=mnet,min_lanes=1,max_lanes=3)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_lane.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_lane.png" width="800" alt="Central Tempe links with one to three lanes"><br/>
 
 ```python
 # show network by given link free speed range
@@ -170,116 +186,130 @@ cf = p4g.show_network_by_link_free_speed(mnet=mnet,min_free_speed=10,max_free_sp
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_free_speed.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_free_speed.png" width="800" alt="Central Tempe links with free-flow speeds from 10 to 40 kilometres per hour"><br/>
 
-**Step 6: show network by link attributes distribution**
+### Link distributions
+
+Link distributions use finite, non-negative values and report how many links they omit. A plot with no usable values prints a reason and returns `None`.
 
 ```python
 # show network by link lane distribution
 cf = p4g.show_network_by_link_lane_distribution(mnet=mnet)
-cf.show()
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_lane_distribution.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_lane_distribution.png" width="800" alt="Central Tempe road links drawn with widths proportional to their lane counts"><br/>
+
+The capacity figure uses a separate Tempe export with numeric `capacity` values from OSM2GMNS defaults.
 
 ```python
 # show network by link capacity distribution
 cf = p4g.show_network_by_link_capacity_distribution(mnet=mnet)
-cf.show()
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_capacity_distribution.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_capacity_distribution.png" width="800" alt="Central Tempe road-link capacity using OSM2GMNS defaults"><br/>
 
 ```python
 # show network by link free speed distribution
 cf = p4g.show_network_by_link_free_speed_distribution(mnet=mnet)
-cf.show()
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_free_speed_distribution.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_free_speed_distribution.png" width="800" alt="Central Tempe road links drawn with widths proportional to free-flow speeds"><br/>
 
-**Step 7: show network with given POI types**
+### POI types
 
 ```python
-cf = p4g.show_network_by_poi_types(mnet=mnet,poi_type=['public','industrial'])
+cf = p4g.show_network_by_poi_types(mnet=mnet, poi_type=["apartments", "park"])
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_poi_type.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_poi_type.png" width="800" alt="Apartments and parks highlighted in central Tempe"><br/>
 
-**Step 8: show network by poi attributes distribution**
+### POI trip distributions
+
+These plots use numeric per-POI `attraction` or `production` values in `poi.csv`.
 
 ```python
 # show network by poi attraction distribution
 cf = p4g.show_network_by_poi_attraction_distribution(mnet=mnet)
-cf.show()
+if cf is not None:
+    cf.show()
 ```
-
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_poi_attraction_distribution.png?raw=true" width="800" height="600" alt=" "/><br/>
 
 ```python
 # show network by poi production distribution
 cf = p4g.show_network_by_poi_production_distribution(mnet=mnet)
-cf.show()
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_poi_production_distribution.png?raw=true" width="800" height="600" alt=" "/><br/>
-
-**Step 9: show network demand matrix heatmap**
+### Demand heatmap
 
 ```python
 cf = p4g.show_network_demand_matrix_heatmap(mnet)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_demand_matrix_heatmap.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_demand_matrix_heatmap.png" width="800" alt="Blue-to-red heatmap of estimated Tempe origin-destination trip volumes"><br/>
 
-**Step 10: show network demand OD**
+### Demand flow map
+
+The OD flow map uses a WKT `LINESTRING` in `demand.csv` for each pair. The Tempe figure shows the 150 highest-volume interzone flows as straight lines between zone centroids.
 
 ```python
-cf = p4g.show_network_by_demand_OD(mnet=mnet,load_network=True)
-cf.show()
+cf = p4g.show_network_by_demand_OD(mnet=mnet)
+if cf is not None:
+    cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_demand_od.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_demand_od.png" width="800" alt="Tempe’s 150 highest-volume interzone flows drawn between zone centroids"><br/>
 
-### Advance Usage
+<a name="advance-usage"></a>
+
+### Advanced Usage
 
 **Step 1: Show only network elements of interest**
 
 The tool displays all elements by default, such as nodes, links, and POIs. If you want to display only the elements of interest, you can refer to the following example to modify the state of other elements before invoking the drawing command.
 
 ```python
-# not show nodes
-mnet.node_loaded = False
-cf = p4g.show_network_by_link_lane_distribution(mnet=mnet)
-cf.show()
+show_nodes = mnet.node_loaded
+try:
+    mnet.node_loaded = False
+    cf = p4g.show_network_by_link_lane_distribution(mnet=mnet)
+    if cf is not None:
+        cf.show()
+finally:
+    mnet.node_loaded = show_nodes
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_link_lane_distribution2.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_link_lane_distribution2.png" width="800" alt="Tempe road lane counts and points of interest shown together"><br/>
 
-**Step 2: Show different networks on one diagram**
+**Step 2. Overlay network layers**
 
-By default, this tool will clear the original contents before drawing. If you want to draw different content on a graph, you can refer to the following example
+Pass an existing figure as `fig_obj` to add a layer and keep the figure's title.
 
 ```python
-mnet.node_loaded = False
-mnet.POI_loaded = False
-cf = p4g.show_network_by_link_lane_distribution(mnet=mnet)
-mnet.link_loaded = False
-mnet.POI_loaded = True
-cf = p4g.show_network_by_poi_attraction_distribution(mnet,fig_obj=cf)
+tempe_layers = p4g.generate_multi_network_from_csv("datasets/Tempe")
+cf = p4g.show_gmns_links(tempe_layers)
+p4g.show_gmns_poi(tempe_layers, fig_obj=cf)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_poi_attraction_distribution_2.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_links_and_pois.png" width="800" alt="Central Tempe road links with a points-of-interest overlay"><br/>
 
 **Step 3: Set the drawing style**
 
 Users can refer to the following examples to adjust the color, size and other attributes of the image before drawing.
 
+
 | parameter                             | Value                   | Description                      |
-| ------------------------------------- | ----------------------- | -------------------------------- |
+| --------------------------------------- | ------------------------- | ---------------------------------- |
 | mnet.style.figure_size                | tuple,(width,height)    | Image size                       |
 | mnet.style.dpi                        | int                     | the resolution in dots per inch. |
 | mnet.style.node_style.size            | int                     | node marker size                 |
@@ -304,11 +334,13 @@ cf = p4g.show_network_by_modes(mnet=mnet)
 cf.show()
 ```
 
-<img src="https://github.com/PariseC/plot4gmns/blob/main/docs/media/network_by_mode2.png?raw=true" width="800" height="600" alt=" "/><br/>
+<img src="docs/media/tempe/network_by_mode2.png" width="800" alt="Central Tempe with green road links and gray points of interest"><br/>
 
-## Contributing
+<a name="contributing"></a>
 
-Feel free to dive in! [Open an issue](https://github.com/RichardLitt/standard-readme/issues).
+## Call for Contributions
+
+See the [contributing guide](CONTRIBUTING.md) for reporting bugs, suggesting improvements, and submitting changes to Plot4GMNS.
 
 ## Contributors
 
@@ -316,12 +348,15 @@ Feel free to dive in! [Open an issue](https://github.com/RichardLitt/standard-re
 
 [@xyluo25](https://github.com/xyluo25)
 
-## Changelog
+## How to Cite
 
-2023-01-25 -- v0.1.1:
+Cite Plot4GMNS as software and include the version you used.
 
-Support web-based network visualization([Kepler.gl](https://github.com/keplergl/kepler.gl))
-
-### TODO LIST
-
-1. [ ] Add OD 3D visualization
+```bibtex
+@misc{plot4gmns,
+  author = {Chen, Junhua and Cui, Zanyang and Luo, Xiangyong},
+  title = {{Plot4GMNS}},
+  howpublished = {Computer software, version 0.1.4},
+  url = {https://github.com/xyluo25/plot4gmns}
+}
+```

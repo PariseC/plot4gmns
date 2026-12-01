@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plot4gmns"
-version = "0.1.4"
+version = "0.1.5"
 description = "Plot4GMNS: An open-source academic research tool for visualizing multimodal networks for transportation system modeling and optimization"
 authors = [
     {name = "Xiangyong Luo", email = "luoxiangyong01@gmail.com"},
@@ -53,7 +53,7 @@ dependencies = {file = ["requirements.txt"]}
 # optional-dependencies = {file = ["requirements_dev.txt"]}
 
 [tool.setuptools]
-py-modules = []
+packages = ["plot4gmns"]
 package-data = {'utdf2gmns' = ['*.txt', '*.xls', '*.xlsx', '*.csv'], "test_data" = ['*.xls']}
 
 # [tool.setuptools.packages.find]

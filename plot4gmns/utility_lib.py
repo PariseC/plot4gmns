@@ -42,6 +42,7 @@ class NodeStyle:
         self.size = 10
         self.edgecolors = 'none'
         self.markers = {
+            'signal': 'd',
             'traffic_signals': 'd',
             'bus_stop': 's',
             'crossing': '>',
@@ -50,6 +51,7 @@ class NodeStyle:
             'turning_circle': 's8',
             'other': 'o'}
         self.colors = {
+            'signal': 'red',
             'traffic_signals': 'red',
             'bus_stop': 'green',
             'crossing': 'black',

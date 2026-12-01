@@ -6,6 +6,10 @@
 
 **Email:** cjh@bjtu.edu.cn, zanyangcui@outlook.com, luoxiangyong01@gmail.com
 
+## Tempe figures
+
+The [main README](../../README.md#quickstart) uses the PNGs in [the Tempe gallery](tempe/). The network details focus on central Tempe, and the zones and demand views use the full prepared extract. The Kepler.gl preview uses CARTO Dark Matter with OpenStreetMap data. [CARTO basemaps](https://docs.carto.com/faqs/carto-basemaps) · [OpenStreetMap attribution](https://www.openstreetmap.org/copyright)
+
 ## Table of Contents
 
 - [Introduction](#introduction)
