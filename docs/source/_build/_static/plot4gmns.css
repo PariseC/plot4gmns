@@ -1,0 +1,129 @@
+/* Project layout for the landing page and sample exports. */
+.docs-hero,
+.docs-cards,
+.docs-examples {
+  display: grid;
+  gap: 1rem;
+}
+
+.docs-hero {
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1rem, 3vw, 1.75rem);
+  margin-block: 1.25rem 2.25rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  background: var(--color-background-secondary);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-brand-primary) 10%, var(--color-background-primary)),
+    var(--color-background-secondary)
+  );
+  border: 1px solid var(--color-background-border);
+  border-radius: 1rem;
+}
+
+article .docutils.container.docs-hero {
+  padding-inline: clamp(1rem, 3vw, 1.6rem);
+}
+
+.docs-hero-copy .rubric {
+  margin: 0 0 0.7rem;
+  color: var(--color-foreground-primary);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.024em;
+}
+
+.docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.docs-action p {
+  margin: 0;
+}
+
+.docs-action a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-weight: 650;
+}
+
+.docs-action:first-child a {
+  padding-inline: 0.85rem;
+  color: #fff;
+  background: #08675e;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.docs-action:first-child a:hover {
+  color: #fff;
+  background: #07554e;
+}
+
+.docs-action a:focus-visible,
+.docs-card a:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 3px;
+}
+
+.docs-hero-map,
+.docs-examples figure {
+  margin: 0;
+}
+
+.docs-hero-map img,
+.docs-examples img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.65rem;
+}
+
+.docs-hero-map figcaption,
+.docs-examples figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.docs-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: 1rem 1.25rem;
+}
+
+.docs-card {
+  padding: 1rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: 0.7rem;
+}
+
+article .docutils.container.docs-card {
+  padding-inline: 1rem;
+}
+
+.docs-card p {
+  margin: 0;
+}
+
+.docs-card .rubric {
+  margin-bottom: 0.4rem;
+}
+
+.docs-examples {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 1.25rem;
+}
+
+@media (max-width: 47rem) {
+  .docs-hero,
+  .docs-cards,
+  .docs-examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

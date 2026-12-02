@@ -30,14 +30,15 @@ def read_single_csv_file(file_name: str, geo_type: str, force_load: bool = False
 
 
 def generate_multi_network_from_csv(input_dir: str = './', output_dir: str = None, kepler_map: bool = False) -> MultiNet:
-    """read Multi-mode network from CSV file in the format of GMNS
+    """Load a multimodal network from a directory of GMNS CSV files.
 
     Args:
-        input_dir (str, optional): a file path. Defaults to './'.
-        output_dir(str): a file path to save the visualization map. Defaults to None, which means the current working directory.
+        input_dir (str): Directory containing the GMNS CSV files. Defaults to './'.
+        output_dir (str, optional): Existing output directory. Defaults to the current working directory.
+        kepler_map (bool): If True, save an interactive HTML map under ``p4g_fig_results``.
 
     Returns:
-        MNet: MultiNet object
+        MultiNet: The network with its successfully loaded layers.
     """
     # Tell the user the input files format
     # print(f"Please note that required input files are {required_files}")
@@ -431,36 +432,49 @@ def generate_visualization_map_using_keplergl(map_layer_data: dict, map_config: 
 
 def extract_coordinates_by_network_mode(mnet: MultiNet, modes: list) -> None:
     # extract node,link, and poi coordinates of the specified network mode
+    if mnet.link.value.empty:
+        raise ValueError("link.csv contains no links.")
+
     mnet.link.update_coords_by_link_modes(modes)
-    mnet.node.update_coords(column='node_id', values=mnet.link.node_id_list)
-    mnet.POI.update_coords_by_poi_type()
-    if len(mnet.link.link_coords) == 0:
-        raise Exception("please try other modes")
+    if mnet.node_loaded:
+        mnet.node.update_coords(column='node_id', values=mnet.link.node_id_list)
+    if mnet.POI_loaded:
+        mnet.POI.update_coords_by_poi_type()
 
 
 def extract_coordinates_by_node_types(mnet: MultiNet, ctrl_type: list) -> None:
     # extract node,link, and poi coordinates of the specified node type
 
+    if 'ctrl_type' not in mnet.node.value.columns:
+        raise ValueError("node.csv needs a 'ctrl_type' column.")
+
     x_coords = []
     y_coords = []
-    isValid = False
-    for int_ctrl_type in ctrl_type:
-        mnet.node.update_coords(column='ctrl_type', values=[int_ctrl_type])
+    missing_types = []
+    node_types = mnet.node.value['ctrl_type']
+    for node_type in ctrl_type:
+        matching_nodes = mnet.node.value[node_types.isin([node_type])]
+        x_coords.append(matching_nodes['x_coord'].tolist())
+        y_coords.append(matching_nodes['y_coord'].tolist())
+        if matching_nodes.empty:
+            missing_types.append(node_type)
 
-        x_coords.append(mnet.node.x_coords)
-        y_coords.append(mnet.node.y_coords)
-        if len(mnet.node.x_coords) == 0:
-            print(f"ValueError: '{int_ctrl_type}' ctrl_type not found")
-        else:
-            isValid = True
+    if len(missing_types) == len(ctrl_type):
+        available_types = sorted(map(str, node_types.dropna().unique()))
+        available_types_text = ', '.join(available_types) or 'none'
+        raise ValueError(
+            f"No nodes in node.csv match the requested control types {ctrl_type}. "
+            f"Available 'ctrl_type' values are {available_types_text}."
+        )
+    if missing_types:
+        print(f"No nodes in node.csv match the requested control types {missing_types}.")
 
     mnet.node.x_coords = x_coords
     mnet.node.y_coords = y_coords
-    mnet.link.update_coords_by_link_modes(modes=('all'))
-    mnet.POI.update_coords_by_poi_type()
-    if not isValid:
-        valid_values = mnet.node.value['ctrl_type'].unique()
-        raise Exception(f"No results found, please try the following keywords:\n{valid_values}")
+    if mnet.link_loaded:
+        mnet.link.update_coords_by_link_modes(modes=['all'])
+    if mnet.POI_loaded:
+        mnet.POI.update_coords_by_poi_type()
 
 
 def extract_coordinates_by_link_types(mnet: MultiNet, link_types: list) -> None:
@@ -508,13 +522,22 @@ def extract_coordinates_by_link_length(mnet: MultiNet, length: tuple) -> None:
 
 
 def extract_coordinates_by_link_attr_distribution(mnet: MultiNet, column: str) -> None:
-    # extract node,link, and poi coordinates of the network link lane distribution
+    if column not in mnet.link.value.columns:
+        raise ValueError(f"link.csv needs a '{column}' column.")
 
-    if mnet.link.value[column].isnull().any():
-        raise Exception(f"ValueError: nan found in {column}")
     mnet.link.update_coords_by_attr_distribution(column)
-    mnet.node.update_coords(column='node_id')
-    mnet.POI.update_coords_by_poi_type()
+    total_links = len(mnet.link.value)
+    omitted_links = total_links - len(mnet.link.attr_distribution)
+    if omitted_links:
+        print(
+            f"The '{column}' distribution omits {omitted_links} of {total_links} links "
+            "with missing or invalid values."
+        )
+
+    if mnet.node_loaded:
+        mnet.node.update_coords(column='node_id')
+    if mnet.POI_loaded:
+        mnet.POI.update_coords_by_poi_type()
 
 
 def extract_coordinates_by_poi_type(mnet: MultiNet, poi_type: list) -> None:
@@ -532,13 +555,17 @@ def extract_coordinates_by_poi_type(mnet: MultiNet, poi_type: list) -> None:
 
 
 def extract_coordinates_by_poi_attr_distribution(mnet: MultiNet, column: str) -> None:
-    # extract node,link, and poi coordinates of the network POI attraction or production distribution
+    if column not in mnet.POI.value.columns:
+        raise ValueError(f"poi.csv needs a '{column}' column with per-POI values.")
 
-    # if mnet.POI.value[column].isnull().any():
-    #     raise Exception(f"ValueError: nan found in {column}")
-    # mnet.node.update_coords(column='node_id')
-    # mnet.link.update_coords_by_link_modes(modes=('all'))
     mnet.POI.update_coords_by_attr_distribution(column=column)
+    total_pois = len(mnet.POI.value)
+    omitted_pois = total_pois - len(mnet.POI.attr_distribution)
+    if omitted_pois:
+        print(
+            f"The '{column}' distribution omits {omitted_pois} of {total_pois} POIs "
+            "with missing or invalid values."
+        )
 
 
 def count_demand_matrix(mnet: MultiNet) -> None:

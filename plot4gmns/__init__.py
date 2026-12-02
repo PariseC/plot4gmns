@@ -52,7 +52,7 @@ __all__ = [
     'show_gmns_geometries'
 ]
 
-__version__ = '0.1.4'
+__version__ = '0.1.5'
 __author__ = (
     'Dr. Junhua Chen: cjh@bjtu.edu.cn'
     'Zanyang Cui: zanyangcui@outlook.com'

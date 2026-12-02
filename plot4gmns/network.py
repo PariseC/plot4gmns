@@ -61,14 +61,32 @@ class Link:
             self.node_id_list = self.value['from_node_id'].tolist() + self.value['to_node_id'].tolist()
             self.ID = []
         else:
-            self.link_coords = []
-            self.node_id_list = []
-            for mode in modes:
-                res = self.value[self.value["allowed_uses"].map(lambda x, m=mode: m in x.split(';'))]
+            if 'allowed_uses' not in self.value.columns:
+                raise ValueError("link.csv needs an 'allowed_uses' column to filter links by mode.")
 
-                self.link_coords.extend(res['geometry'].map(lambda x: np.array(list(x.coords))).tolist())
-                self.node_id_list.extend(res['from_node_id'].tolist() + res['to_node_id'].tolist())
-            self.node_id_list = list(set(self.node_id_list))
+            allowed_uses = self.value['allowed_uses'].astype('string').fillna('')
+            link_modes = allowed_uses.str.strip().str.split(r'\s*;\s*')
+            link_coords = []
+            node_ids = []
+            for mode in modes:
+                matches_mode = link_modes.map(lambda uses, requested_mode=mode: requested_mode in uses)
+                matching_links = self.value[matches_mode]
+                link_coords.extend(
+                    matching_links['geometry'].map(lambda geometry: np.array(list(geometry.coords)))
+                )
+                node_ids.extend(matching_links['from_node_id'])
+                node_ids.extend(matching_links['to_node_id'])
+
+            if not link_coords:
+                available_modes = sorted(set(link_modes.explode().dropna()) - {''})
+                available_modes_text = ', '.join(available_modes) or 'none'
+                raise ValueError(
+                    f"No links in link.csv match the requested modes {modes}. "
+                    f"Available modes in 'allowed_uses' are {available_modes_text}."
+                )
+
+            self.link_coords = link_coords
+            self.node_id_list = list(set(node_ids))
 
     def update_coords_by_link_types(self, link_types: list) -> None:
         # extract link coordinates of specified link types from link dataset
@@ -91,8 +109,15 @@ class Link:
         self.node_id_list = list(set(f_n + t_n))
 
     def update_coords_by_attr_distribution(self, column: str) -> None:
-        self.link_coords = self.value['geometry'].map(lambda x: np.array(list(x.coords))).tolist()
-        self.attr_distribution = self.value[column].tolist()
+        values = pd.to_numeric(self.value[column], errors='coerce')
+        valid_rows = np.isfinite(values) & (values >= 0)
+        if not valid_rows.any():
+            raise ValueError(f"link.csv has no finite, non-negative '{column}' values.")
+
+        self.link_coords = self.value.loc[valid_rows, 'geometry'].map(
+            lambda geometry: np.array(list(geometry.coords))
+        ).tolist()
+        self.attr_distribution = values.loc[valid_rows].tolist()
 
 
 class POI:
@@ -133,13 +158,19 @@ class POI:
             elif isinstance(geometry, Polygon):
                 coords = list(geometry.exterior.coords)
             return coords
-        poi_coords_ = self.value['geometry'].map(convert_geometry_to_list).tolist()
-        attr_distribution_ = self.value[column].tolist()
-        sorted_index_ = sorted(range(self.value.shape[0]), key=lambda id: attr_distribution_[id], reverse=True)
-        selected_number = int(round(rate * self.value.shape[0], 0))
-        sorted_index = sorted_index_[:selected_number]
-        self.poi_coords = [poi_coords_[id] for id in sorted_index]
-        self.attr_distribution = [attr_distribution_[id] for id in sorted_index]
+
+        values = pd.to_numeric(self.value[column], errors='coerce')
+        valid_rows = np.isfinite(values) & (values >= 0)
+        if not valid_rows.any():
+            raise ValueError(f"poi.csv has no finite, non-negative '{column}' values.")
+
+        valid_pois = self.value.loc[valid_rows, ['geometry']].copy()
+        valid_pois[column] = values.loc[valid_rows]
+        ranked_pois = valid_pois.sort_values(column, ascending=False, kind='stable')
+        selected_count = round(rate * len(self.value))
+        selected_pois = ranked_pois.iloc[:selected_count]
+        self.poi_coords = selected_pois['geometry'].map(convert_geometry_to_list).tolist()
+        self.attr_distribution = selected_pois[column].tolist()
 
 
 class Demand:

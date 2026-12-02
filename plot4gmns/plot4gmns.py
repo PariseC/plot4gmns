@@ -25,9 +25,18 @@ from .func_lib import (
 import seaborn as sns
 from matplotlib.lines import Line2D
 import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection
 from matplotlib.collections import PolyCollection
 import os
+
+
+def _set_default_title(ax: Axes, title: str) -> None:
+    """Set a default title while preserving titles on an existing figure."""
+    if not ax.figure.get_suptitle() and not any(
+        ax.get_title(loc=position) for position in ('left', 'center', 'right')
+    ):
+        ax.set_title(title, wrap=True)
 
 
 def show_gmns_nodes(mnet: MultiNet,
@@ -77,7 +86,8 @@ def show_gmns_nodes(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Nodes')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_nodes.png",
@@ -133,7 +143,8 @@ def show_gmns_links(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Links')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_links.png",
@@ -184,7 +195,8 @@ def show_gmns_poi(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Points of Interest (POIs)')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_pois.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -233,7 +245,8 @@ def show_gmns_zones(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Zones')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_zones.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -273,18 +286,27 @@ def show_gmns_location(mnet: MultiNet,
         # create an empty fig and ax and add data later
         fig, ax = plt.subplots(figsize=mnet.style.figure_size, dpi=mnet.style.dpi)
 
-    # draw network locations
-    ax.add_collection(
-        PolyCollection(mnet.location.location_coords,
-                       alpha=0.7,
-                       facecolors=mnet.style.location_style.facecolor,
-                       edgecolors=mnet.style.location_style.edgecolor,
-                       zorder=0))
+    location_style = mnet.style.location_style
+    if mnet.location.location_coords is None:
+        ax.scatter(mnet.location.x_coords,
+                   mnet.location.y_coords,
+                   alpha=0.7,
+                   facecolors=location_style.facecolor,
+                   edgecolors=location_style.edgecolor,
+                   zorder=0)
+    else:
+        ax.add_collection(
+            PolyCollection(mnet.location.location_coords,
+                           alpha=0.7,
+                           facecolors=location_style.facecolor,
+                           edgecolors=location_style.edgecolor,
+                           zorder=0))
 
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Locations')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_locations.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -327,14 +349,16 @@ def show_gmns_geometries(mnet: MultiNet,
     ax.add_collection(
         PolyCollection(mnet.geometry.geometry_coords,
                        alpha=0.7,
-                       facecolors=mnet.style.geometry_style.facecolor,
-                       edgecolors=mnet.style.geometry_style.edgecolor,
+                       facecolors='none',
+                       edgecolors=mnet.style.geometry_style.linecolor,
+                       linewidths=mnet.style.geometry_style.linewidth,
                        zorder=0))
 
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Geometry')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_geometries.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -383,7 +407,8 @@ def show_gmns_movements(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Movements')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_movements.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -432,7 +457,8 @@ def show_gmns_lanes(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Network Lanes')
+    fig.tight_layout()
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_lanes.png",
                                              folder_name=path2linux(os.path.join(output_dir, "p4g_fig_results")))
@@ -456,7 +482,7 @@ def show_network_by_modes(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no links match.
     """
 
     if modes is None:
@@ -468,10 +494,14 @@ def show_network_by_modes(mnet: MultiNet,
     if not Path(output_dir).exists():
         output_dir = Path.cwd()
 
+    if not mnet.link_loaded:
+        print("Skipping network by mode. Load a valid link.csv first.")
+        return
+
     try:
         extract_coordinates_by_network_mode(mnet, modes)
-    except Exception as e:
-        print(f"Error occurred while extracting coordinates by network modes: {e}")
+    except (KeyError, ValueError) as error:
+        print(f"Skipping network by mode. {error}")
         return
 
     if fig_obj:
@@ -512,7 +542,9 @@ def show_network_by_modes(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    mode_label = 'all' if 'all' in modes else ', '.join(map(str, modes))
+    _set_default_title(ax, f"Network Links by Travel Mode ({mode_label})")
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_by_mode.png",
@@ -538,7 +570,7 @@ def show_network_by_node_types(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no nodes match.
     """
 
     if output_dir is None:
@@ -561,8 +593,8 @@ def show_network_by_node_types(mnet: MultiNet,
 
     try:
         extract_coordinates_by_node_types(mnet, ctrl_type_)
-    except Exception as e:
-        print(f"Error occurred while extracting coordinates by node types: {e}")
+    except ValueError as error:
+        print(f"Skipping network by node type. {error}")
         return
 
     if fig_obj:
@@ -575,17 +607,17 @@ def show_network_by_node_types(mnet: MultiNet,
 
     # draw network nodes
     if mnet.node_loaded:
-        for id in range(len(mnet.node.x_coords)):
-            x_coords = mnet.node.x_coords[id]
-            y_coords = mnet.node.y_coords[id]
-            int_ctrl_type = ctrl_type_[id]
-            if len(x_coords) > 0:
+        node_style = mnet.style.node_style
+        default_marker = node_style.markers.get('other', 'o')
+        default_color = node_style.colors.get('other', 'black')
+        for node_type, x_coords, y_coords in zip(ctrl_type_, mnet.node.x_coords, mnet.node.y_coords):
+            if x_coords:
                 ax.scatter(x_coords,
                            y_coords,
-                           marker=mnet.style.node_style.markers[int_ctrl_type],
-                           c=mnet.style.node_style.colors[int_ctrl_type],
-                           s=mnet.style.node_style.size,
-                           edgecolors=mnet.style.node_style.edgecolors,
+                           marker=node_style.markers.get(node_type, default_marker),
+                           c=node_style.colors.get(node_type, default_color),
+                           s=node_style.size,
+                           edgecolors=node_style.edgecolors,
                            zorder=2)
 
     # draw network links
@@ -608,7 +640,9 @@ def show_network_by_node_types(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    type_label = ', '.join(map(str, ctrl_type_))
+    _set_default_title(ax, f'Network Nodes by Control Type ({type_label})')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(file_name="network_by_node_type.png",
@@ -624,7 +658,7 @@ def show_network_by_link_types(mnet: MultiNet,
                                fig_obj: plt = None,
                                isSave2png: bool = True,
                                output_dir: str = None) -> plt:
-    """draw network nodes according to specified link types
+    """Draw network links with the specified road types.
     Args:
         mnet (MultiNet): MultiNet object
         link_types (list): list of network link types to display
@@ -697,7 +731,9 @@ def show_network_by_link_types(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    type_label = ', '.join(map(str, link_types_))
+    _set_default_title(ax, f'Network Links by Type ({type_label})')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -781,7 +817,8 @@ def show_network_by_link_lanes(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, f'Network Links with {min_lanes} to {max_lanes} Lanes')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -866,7 +903,10 @@ def show_network_by_link_free_speed(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(
+        ax, f'Network Links by Free Speed ({min_free_speed} to {max_free_speed})'
+    )
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -884,7 +924,7 @@ def show_network_by_link_length(mnet: MultiNet,
                                 fig_obj: plt = None,
                                 isSave2png: bool = True,
                                 output_dir: str = None) -> plt:
-    """draw network links according to specified link free speed
+    """Draw network links within the specified length range.
     Args:
         mnet (MultiNet): MultiNet object
         min_length (int): Minimum length of links to display
@@ -948,7 +988,8 @@ def show_network_by_link_length(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, f'Network Links by Length ({min_length} to {max_length})')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -973,7 +1014,7 @@ def show_network_by_link_lane_distribution(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no usable lane counts exist.
     """
 
     if output_dir is None:
@@ -987,9 +1028,8 @@ def show_network_by_link_lane_distribution(mnet: MultiNet,
         return
     try:
         extract_coordinates_by_link_attr_distribution(mnet, 'lanes')
-    except KeyError:
-        print("ValueError: 'lanes' attribute is not found in the link layer. "
-              "Please make sure the link layer contains 'lanes' attribute before calling this function.")
+    except ValueError as error:
+        print(f"Skipping link lane distribution. {error}")
         return
 
     if fig_obj:
@@ -1013,11 +1053,11 @@ def show_network_by_link_lane_distribution(mnet: MultiNet,
     # draw network links
     if mnet.link_loaded:
         max_v, min_v = max(mnet.link.attr_distribution), min(mnet.link.attr_distribution)
-        w = np.array(mnet.link.attr_distribution) / max_v * 4.5 + 0.5
+        line_widths = np.array(mnet.link.attr_distribution) / (max_v or 1) * 4.5 + 0.5
         ax.add_collection(
             LineCollection(mnet.link.link_coords,
                            colors=mnet.style.link_style.linecolor,
-                           linewidths=w,
+                           linewidths=line_widths,
                            zorder=1))
 
     # draw network pois
@@ -1030,13 +1070,16 @@ def show_network_by_link_lane_distribution(mnet: MultiNet,
                            zorder=0))
 
     # add legend
-    proxies = [Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=0.5),
-               Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=5)]
+    proxies = [
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.min()),
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.max()),
+    ]
     ax.legend(proxies, ['%s:%.4f' % ('lanes', min_v), '%s:%.4f' % ('lanes', max_v)], loc='upper right')
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Link Lane Count Distribution')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1061,7 +1104,7 @@ def show_network_by_link_free_speed_distribution(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no usable free speeds exist.
     """
     if output_dir is None:
         output_dir = Path.cwd()
@@ -1074,9 +1117,8 @@ def show_network_by_link_free_speed_distribution(mnet: MultiNet,
         return
     try:
         extract_coordinates_by_link_attr_distribution(mnet, 'free_speed')
-    except KeyError:
-        print("ValueError: 'free_speed' attribute is not found in the link layer. "
-              "Please make sure the link layer contains 'free_speed' attribute before calling this function.")
+    except ValueError as error:
+        print(f"Skipping link free speed distribution. {error}")
         return
 
     if fig_obj:
@@ -1100,11 +1142,11 @@ def show_network_by_link_free_speed_distribution(mnet: MultiNet,
     # draw network links
     if mnet.link_loaded:
         max_v, min_v = max(mnet.link.attr_distribution), min(mnet.link.attr_distribution)
-        w = np.array(mnet.link.attr_distribution) / max_v * 4.5 + 0.5
+        line_widths = np.array(mnet.link.attr_distribution) / (max_v or 1) * 4.5 + 0.5
         ax.add_collection(
             LineCollection(mnet.link.link_coords,
                            colors=mnet.style.link_style.linecolor,
-                           linewidths=w,
+                           linewidths=line_widths,
                            zorder=1))
 
     # draw network pois
@@ -1117,13 +1159,16 @@ def show_network_by_link_free_speed_distribution(mnet: MultiNet,
                            zorder=0))
 
     # add legend
-    proxies = [Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=0.5),
-               Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=5)]
+    proxies = [
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.min()),
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.max()),
+    ]
     ax.legend(proxies, ['%s:%.4f' % ('free speed', min_v), '%s:%.4f' % ('free speed', max_v)], loc='upper right')
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Link Free Speed Distribution')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1148,7 +1193,7 @@ def show_network_by_link_capacity_distribution(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no usable capacities exist.
     """
     if output_dir is None:
         output_dir = Path.cwd()
@@ -1162,9 +1207,8 @@ def show_network_by_link_capacity_distribution(mnet: MultiNet,
 
     try:
         extract_coordinates_by_link_attr_distribution(mnet, 'capacity')
-    except KeyError:
-        print("ValueError: 'capacity' attribute is not found in the link layer. "
-              "Please make sure the link layer contains 'capacity' attribute before calling this function.")
+    except ValueError as error:
+        print(f"Skipping link capacity distribution. {error}")
         return
 
     if fig_obj:
@@ -1188,11 +1232,11 @@ def show_network_by_link_capacity_distribution(mnet: MultiNet,
     # draw network links
     if mnet.link_loaded:
         max_v, min_v = max(mnet.link.attr_distribution), min(mnet.link.attr_distribution)
-        w = np.array(mnet.link.attr_distribution) / max_v * 4.5 + 0.5
+        line_widths = np.array(mnet.link.attr_distribution) / (max_v or 1) * 4.5 + 0.5
         ax.add_collection(
             LineCollection(mnet.link.link_coords,
                            colors=mnet.style.link_style.linecolor,
-                           linewidths=w,
+                           linewidths=line_widths,
                            zorder=1))
 
     # draw network pois
@@ -1205,13 +1249,16 @@ def show_network_by_link_capacity_distribution(mnet: MultiNet,
                            zorder=0))
 
     # add legend
-    proxies = [Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=0.5),
-               Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=5)]
+    proxies = [
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.min()),
+        Line2D([0, 1], [0, 1], color=mnet.style.link_style.linecolor, linewidth=line_widths.max()),
+    ]
     ax.legend(proxies, ['%s:%.4f' % ('capacity', min_v), '%s:%.4f' % ('capacity', max_v)], loc='upper right')
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Link Capacity Distribution')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1298,7 +1345,9 @@ def show_network_by_poi_types(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    type_label = ', '.join(map(str, poi_type_)) or 'all'
+    _set_default_title(ax, f'Points of Interest by Type ({type_label})')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1322,6 +1371,9 @@ def show_network_by_poi_production_distribution(mnet: MultiNet,
             elements on the existing figure object. Defaults to None.
         isSave2png (bool): if True, save the figure to a png file. Defaults to True.
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
+
+    Returns:
+        plt: figure object with the drawn network, or None if no usable production values exist.
     """
 
     if output_dir is None:
@@ -1334,12 +1386,11 @@ def show_network_by_poi_production_distribution(mnet: MultiNet,
               "Please load the POI layer before calling this function.")
         return
 
-    if 'production' not in mnet.POI.value.columns:
-        print("ValueError: 'production' column is not found in the POI attribute dataframe. "
-              "Please make sure the 'production' column exists before calling this function.")
+    try:
+        extract_coordinates_by_poi_attr_distribution(mnet=mnet, column='production')
+    except ValueError as error:
+        print(f"Skipping POI production distribution. {error}")
         return
-
-    extract_coordinates_by_poi_attr_distribution(mnet=mnet, column='production')
 
     if fig_obj:
         # get ax from fog_obj and add more data later
@@ -1381,7 +1432,8 @@ def show_network_by_poi_production_distribution(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'POI Trip Production Distribution')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1407,7 +1459,7 @@ def show_network_by_poi_attraction_distribution(mnet: MultiNet,
         output_dir (str): directory to save the figure. Defaults to None, which means the current working directory.
 
     Returns:
-        plt: figure object with the drawn network
+        plt: figure object with the drawn network, or None if no usable attraction values exist.
     """
 
     if output_dir is None:
@@ -1420,13 +1472,11 @@ def show_network_by_poi_attraction_distribution(mnet: MultiNet,
               "Please load the POI layer before calling this function.")
         return
 
-    # check if the 'attraction' column exists in the POI attribute dataframe
-    if 'attraction' not in mnet.POI.value.columns:
-        print("ValueError: 'attraction' column is not found in the POI attribute dataframe. "
-              "Please make sure the 'attraction' column exists before calling this function.")
+    try:
+        extract_coordinates_by_poi_attr_distribution(mnet=mnet, column='attraction')
+    except ValueError as error:
+        print(f"Skipping POI attraction distribution. {error}")
         return
-
-    extract_coordinates_by_poi_attr_distribution(mnet=mnet, column='attraction')
 
     if fig_obj:
         # get ax from fog_obj and add more data later
@@ -1468,7 +1518,8 @@ def show_network_by_poi_attraction_distribution(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'POI Trip Attraction Distribution')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1484,7 +1535,7 @@ def show_network_demand_matrix_heatmap(mnet: MultiNet,
                                        annot: bool = False,
                                        isSave2png: bool = True,
                                        output_dir: str = None) -> plt:
-    """draw network according to the distribution of poi attraction
+    """Plot trip volumes by origin and destination zone.
 
     Args:
         mnet (MultiNet): MultiNet object
@@ -1493,7 +1544,7 @@ def show_network_demand_matrix_heatmap(mnet: MultiNet,
         output_dir (str): Directory to save the figure. Defaults to None.
 
     Returns:
-        plt: figure object with the drawn network
+        matplotlib.pyplot: The pyplot module with the heatmap as its current figure.
     """
 
     if output_dir is None:
@@ -1515,12 +1566,11 @@ def show_network_demand_matrix_heatmap(mnet: MultiNet,
     # df = pd.DataFrame(mnet.demand.demand_matrix, index=labels, columns=labels)
 
     plt.figure(figsize=(mnet.style.figure_size), dpi=mnet.style.dpi)
-    sns.heatmap(data=mnet.demand.demand_matrix,
-                annot=annot,
-                cmap=mnet.style.cmap,
-                vmax=max_vol,
-                vmin=min_vol
-                )
+    ax = sns.heatmap(data=mnet.demand.demand_matrix,
+                     annot=annot,
+                     cmap=mnet.style.cmap,
+                     vmax=max_vol,
+                     vmin=min_vol)
 
     sns.set_theme(font_scale=1.5)
     plt.rc('font', family='Times New Roman', size=6)
@@ -1528,10 +1578,11 @@ def show_network_demand_matrix_heatmap(mnet: MultiNet,
     plt.ylabel('o_zone_id')
 
     # set x labels on top of the heatmap, rotate 0 degree
-    plt.gca().xaxis.set_ticks_position('top')
-    plt.gca().xaxis.set_tick_params(rotation=90)
-    plt.gca().yaxis.set_tick_params(rotation=0)
-    plt.tight_layout()
+    ax.xaxis.set_ticks_position('top')
+    ax.xaxis.set_tick_params(rotation=90)
+    ax.yaxis.set_tick_params(rotation=0)
+    _set_default_title(ax, 'Origin-Destination Demand Matrix')
+    ax.figure.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(
@@ -1549,7 +1600,7 @@ def show_network_by_demand_OD(mnet: MultiNet,
                               fig_obj: plt = None,
                               isSave2png: bool = True,
                               output_dir: str = None) -> plt:
-    """draw network according to the distribution of poi attraction
+    """Plot origin-destination demand flows on a map.
 
     Args:
         mnet (MultiNet): MultiNet object
@@ -1612,18 +1663,18 @@ def show_network_by_demand_OD(mnet: MultiNet,
             PolyCollection(mnet.zone.zone_coords,
                            facecolors='none',
                            linewidths=mnet.style.zone_style.linewidth,
-                           edgecolors=mnet.style.zone_style.edgecolors,
-                           facecolor='none',
+                           edgecolors=mnet.style.zone_style.edgecolor,
                            zorder=3)
         )
-        for label in mnet.zone.zone_names:
-            plt.annotate(
-                str(label[0]),
-                xy=(label[1], label[2]),
-                xytext=(label[1], label[2]),
-                weight='bold',
-                color=mnet.style.zone_style.fontcolor,
-                fontsize=mnet.style.zone_style.fontsize)
+        if mnet.zone.zone_names is not None:
+            for label in mnet.zone.zone_names:
+                ax.annotate(
+                    str(label[0]),
+                    xy=(label[1], label[2]),
+                    xytext=(label[1], label[2]),
+                    weight='bold',
+                    color=mnet.style.zone_style.fontcolor,
+                    fontsize=mnet.style.zone_style.fontsize)
 
     # plot network demand flow
     w = np.array(mnet.demand.demand_OD_vol) / max(mnet.demand.demand_OD_vol) * 4.5 + 0.5
@@ -1638,7 +1689,8 @@ def show_network_by_demand_OD(mnet: MultiNet,
     ax.autoscale_view()
     plt.xlabel('x_coord')
     plt.ylabel('y_coord')
-    plt.tight_layout()
+    _set_default_title(ax, 'Origin-Destination Demand Flows')
+    fig.tight_layout()
 
     if isSave2png:
         path_figure = generate_absolute_path(

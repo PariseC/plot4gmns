@@ -1,0 +1,1027 @@
+% Compile from this directory with latexmk -pdf plot4gmns_user_guide.tex.
+% Two pdflatex passes also resolve the contents and page references.
+% The Tempe PNGs are shared with the README in ../media/tempe/.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=22mm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{GuideInk}{HTML}{162D42}
+\definecolor{GuideAccent}{HTML}{096B69}
+\definecolor{GuideMuted}{HTML}{42566A}
+\definecolor{CodeBackground}{HTML}{F2F6F8}
+\definecolor{CodeRule}{HTML}{CDD9E2}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=GuideAccent,
+  urlcolor=GuideAccent,
+  pdftitle={Plot4GMNS User Manual},
+  pdfauthor={Plot4GMNS contributors},
+  pdfsubject={Plot4GMNS 0.1.5},
+  pdfstartview=FitH
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.26}
+\setcounter{tocdepth}{1}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.6em}
+\graphicspath{{../media/tempe/}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false,hypcap=false}
+\raggedbottom
+
+\lstdefinestyle{guide}{
+  basicstyle=\small\ttfamily,
+  keywordstyle=\color{GuideAccent}\bfseries,
+  commentstyle=\color{GuideMuted},
+  stringstyle=\color{GuideAccent},
+  backgroundcolor=\color{CodeBackground},
+  rulecolor=\color{CodeRule},
+  frame=single,
+  framerule=0.4pt,
+  framesep=6pt,
+  xleftmargin=7pt,
+  xrightmargin=7pt,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  upquote=true,
+  aboveskip=9pt,
+  belowskip=9pt
+}
+\lstset{style=guide}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\prepguide}{%
+  \href{https://github.com/xyluo25/plot4gmns/blob/main/tutorial/how_to_prepare_plot4gmns_accepted_data.md}{Tempe data preparation guide}}
+\newcommand{\guidefigure}[3][0.92\linewidth]{%
+  \par\medskip\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=#1,height=0.52\textheight,keepaspectratio]{#2}
+    \captionof{figure}{#3}
+  \end{minipage}\par\smallskip
+}
+\newcommand{\guidepanel}[2]{%
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{#1}
+    \captionof{figure}{#2}
+  \end{minipage}%
+}
+
+\begin{document}
+
+{\sffamily\color{GuideAccent}\bfseries USER MANUAL\par}
+\vspace{3mm}
+{\sffamily\color{GuideInk}\bfseries\fontsize{36}{40}\selectfont Plot4GMNS\par}
+\vspace{2mm}
+{\sffamily\color{GuideMuted}\Large Visualize GMNS networks and travel demand\par}
+\vspace{5mm}
+{\sffamily\bfseries Version 0.1.5 \hfill December 2026\par}
+{\color{GuideAccent}\rule{\linewidth}{1pt}}
+
+Plot4GMNS reads transportation network tables in the General Modeling Network
+Specification (GMNS) format. It produces Matplotlib figures, PNG exports, and
+an interactive Kepler.gl map.
+
+Start with the prepared Tempe, Arizona, network. Use the script for a complete
+run or the notebook to work through one plot at a time. The figure captions
+explain what to look for, and the input tables show which columns each plot
+uses. To prepare another study area, see the \prepguide.
+
+\smallskip
+{\small
+\textbf{Project authors} Junhua Chen, Zanyang Cui, and Xiangyong Luo.\par
+This edition builds on the May 2021 user guide by Junhua Chen and Zanyang Cui.
+}
+
+\tableofcontents
+
+\clearpage
+\section{Get started}
+\label{sec:quickstart}
+\subsection{Install the plotting tools}
+
+Use Python 3.10 or later. Open a terminal at the repository root, the folder
+that contains \code{README.md}, \code{requirements.txt}, and \code{datasets}.
+In the commands below, \code{uv} creates a local Python 3.12 environment.
+Choose the activation command for your shell.
+
+\begin{lstlisting}
+uv venv --python 3.12
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+# macOS or Linux
+source .venv/bin/activate
+
+uv pip install -r requirements.txt
+\end{lstlisting}
+
+If you already have an active Python environment, install the dependencies
+in it with the following command.
+
+\begin{lstlisting}
+python -m pip install -r requirements.txt
+\end{lstlisting}
+
+Use the same environment to run the tutorial and to select a notebook
+kernel. From the repository root, use \mbox{\code{python -m pip install .}}
+to install the checkout as a package.
+
+\subsubsection*{Check the interpreter before running a plot}
+
+\begin{lstlisting}
+python --version
+python -c "import sys, plot4gmns; print(sys.executable); print(plot4gmns.__file__)"
+\end{lstlisting}
+
+The second command prints the Python executable and the location of the
+Plot4GMNS code it loaded. If a tutorial call is missing, compare these paths
+with the environment and checkout you intended to use.
+
+\subsubsection*{Find the files you will use}
+
+\begin{tabularx}{\linewidth}{@{}P{0.25\linewidth}Y@{}}
+\toprule
+\textbf{Item} & \textbf{Location in the repository} \\
+\midrule
+Prepared Tempe data & \path{datasets/Tempe/} \\
+Beginner script & \path{tutorial/plot4gmns_tutorial.py} \\
+Beginner notebook & \path{tutorial/plot4gmns_toturial_notebook.ipynb} \\
+CSV preparation & \path{tutorial/how_to_prepare_plot4gmns_accepted_data.md} \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Run the script or notebook}
+\label{sec:run}
+
+Both tutorials use the five prepared CSVs in \path{datasets/Tempe}. Check
+that the folder contains \code{node.csv}, \code{link.csv}, \code{poi.csv},
+\code{zone.csv}, and \code{demand.csv}. If you need to generate them, follow
+the \prepguide.
+
+\subsubsection*{Run the script from a terminal}
+
+\begin{lstlisting}
+python tutorial/plot4gmns_tutorial.py
+\end{lstlisting}
+
+The script saves the map and PNGs before opening the Matplotlib figures.
+Read the last line printed in the terminal for the output location. Close
+the plot windows to finish a run with an interactive Matplotlib backend.
+
+\subsubsection*{Use the notebook to run one plot at a time}
+
+Open \path{tutorial/plot4gmns_toturial_notebook.ipynb} in JupyterLab or a
+notebook-capable editor, then select the Python kernel with the installed
+dependencies. If you need JupyterLab, start it from the repository root in
+your active environment.
+
+\begin{lstlisting}
+uv pip install jupyterlab ipykernel
+python -m jupyterlab
+\end{lstlisting}
+
+\begin{enumerate}
+  \item Run the kernel setup cell to locate the checkout, then run the cell
+    that loads the CSVs and writes the HTML map.
+  \item Run the numbered cells in order. Each displays one figure inline and
+    saves its PNG. Use \textbf{Run All} for the complete example.
+  \item Try changing \code{max_length} from 50 to 100 in the length cell. Run
+    that cell again and compare how many road segments are shown.
+\end{enumerate}
+
+If Python reports that \code{network} is undefined, run the load cell again.
+After changing kernels or restarting a kernel, run the setup and load cells
+before rerunning individual plots.
+
+\clearpage
+\subsection{Find and reuse the outputs}
+\label{sec:outputs}
+
+Open \code{plot4gmns_vis_map.html} in a browser for an interactive view.
+Use the PNGs when adding a static map to a report or presentation.
+
+\begin{tabularx}{\linewidth}{@{}P{0.24\linewidth}Y@{}}
+\toprule
+\textbf{Workflow} & \textbf{Output folder, relative to the repository root} \\
+\midrule
+Python script & \path{build/plot4gmns-tutorial/p4g_fig_results/} \\
+Notebook & \path{build/plot4gmns-notebook/p4g_fig_results/} \\
+Copied manual examples & \path{build/plot4gmns-manual/p4g_fig_results/} \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Recognize the export names}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{0.26\linewidth}Y@{}}
+\toprule
+\textbf{Plot} & \textbf{File in the output folder} \\
+\midrule
+Interactive map & \path{plot4gmns_vis_map.html} \\
+Base layers & \path{network_nodes.png}, \path{network_links.png},
+\path{network_pois.png}, \path{network_zones.png} \\
+Mode and node type & \path{network_by_mode.png}, \path{network_by_node_type.png} \\
+Link ranges & \path{network_by_link_length.png}, \path{network_by_link_lane.png},
+\path{network_by_link_free_speed.png} \\
+Link distributions & \path{network_by_link_lane_distribution.png},
+\path{network_by_link_free_speed_distribution.png} \\
+POI types & \path{network_by_poi_type.png} \\
+Demand matrix & \path{network_by_demand_matrix_heatmap.png} \\
+\bottomrule
+\end{tabularx}\par
+}
+
+\subsubsection*{Choose where to save your own plots}
+
+Create the directory you pass as \code{output_dir}. Plot4GMNS creates a
+\code{p4g_fig_results} subfolder inside it. If the requested directory is
+missing, the plots go to the current working directory.
+
+Rerunning a plot with the same filename and folder replaces that PNG. To
+compare two filters, save their results in different folders or use a custom
+filename as shown on page~\pageref{sec:overlay}.
+
+The notebook displays figures inline. In your own Python script, call
+\code{plt.show()} after making the plots to open the figure windows. The
+example PNGs in this manual often zoom in on central Tempe for legibility.
+The zone and demand views cover the full prepared area.
+
+\clearpage
+\section{Understand the input files}
+\label{sec:data}
+\subsection{Roads, intersections, and places}
+
+Use one folder per network. In the bundled Tempe data, \code{x_coord} is
+longitude and \code{y_coord} is latitude. Use a consistent coordinate system
+across layers. Supply geographic longitude and latitude for the interactive
+web map. The static plots use the coordinates provided in the CSVs.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{0.16\linewidth}YY@{}}
+\toprule
+\textbf{File} & \textbf{Fields used by the plots} & \textbf{How the records connect} \\
+\midrule
+\code{node.csv} &
+\code{x_coord}, \code{y_coord}, and \code{node_id} for linking records.
+\code{ctrl_type} supports the node filter. &
+A node locates one point, such as an intersection or a road endpoint. \\
+\code{link.csv} &
+\code{geometry} contains a WKT \code{LINESTRING}. The endpoint IDs are
+\code{from_node_id} and \code{to_node_id}. &
+Both endpoint IDs should match the \code{node_id} values in \code{node.csv}.
+A link is directed, so a two-way road can appear as two rows. \\
+\code{poi.csv} &
+\code{geometry} holds a WKT \code{POLYGON} or \code{MULTIPOLYGON}.
+The fields \code{building}, \code{amenity}, and \code{leisure} hold categories. &
+A point of interest (POI) is a place such as a building, park, or amenity.
+The plot uses its outline when geometry is available. \\
+\bottomrule
+\end{tabularx}\par
+}
+
+WKT stands for Well-Known Text. In this line, each coordinate pair gives
+longitude first and latitude second.
+
+\begin{lstlisting}
+LINESTRING (-111.94 33.42, -111.93 33.42)
+\end{lstlisting}
+
+Keep CSV quoting around WKT values that contain commas.
+
+\subsubsection*{Inspect the filter fields before choosing values}
+
+\begin{lstlisting}[language=Python]
+from pathlib import Path
+
+import pandas as pd
+
+dataset_dir = Path("datasets/Tempe")
+links = pd.read_csv(dataset_dir / "link.csv")
+print(links["allowed_uses"].value_counts())
+print(links[["length", "lanes", "free_speed", "capacity"]].describe())
+\end{lstlisting}
+
+The Tempe folder has 7,495 node rows, 16,035 link rows, and 49,797 POI rows.
+Use \code{value_counts()} to find categorical filter values and
+\code{describe()} to find the populated range of a numeric field.
+
+\clearpage
+\subsection{Zones and travel demand}
+\label{sec:zone-data}
+
+A zone groups locations into an area for travel analysis. Demand records
+refer to pairs of these zones. One pair can represent trips within the same
+zone when its origin and destination IDs are equal.
+
+\begin{tabularx}{\linewidth}{@{}P{0.16\linewidth}YY@{}}
+\toprule
+\textbf{File} & \textbf{Fields used by the plots} & \textbf{What to check} \\
+\midrule
+\code{zone.csv} &
+\code{zone_id}, plus a WKT polygon in \code{geometry} or
+the legacy \code{boundary} column. &
+Keep a unique ID for each zone and a valid outline for the zone map. \\
+\code{demand.csv} &
+\code{o_zone_id}, \code{d_zone_id}, and numeric \code{volume}
+for the heatmap. &
+Origin and destination IDs should exist in \code{zone.csv}. Combine
+duplicate rows when they should represent one total for the same pair. \\
+OD flow geometry &
+A WKT \code{LINESTRING} in \code{demand.csv}'s \code{geometry} column. &
+Add lines for a spatial flow map. The matrix heatmap uses the zone IDs
+and volume table. \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Read the Tempe example}
+
+The prepared dataset contains 84 zones and 7,056 demand rows, one for each
+ordered pair of zones. The values are model estimates from GRID2DEMAND.
+The demand heatmap shows these estimates by origin and destination, and
+the zone map shows where those IDs are located.
+
+To read one row, take the ID from \code{o_zone_id}, find the matching
+destination ID in \code{d_zone_id}, and read the estimated volume in that
+row. Keep the demand units and time period documented when comparing
+matrices from different studies.
+
+\begin{lstlisting}[language=Python]
+demand = pd.read_csv(dataset_dir / "demand.csv")
+columns = ["o_zone_id", "d_zone_id", "volume"]
+print(demand.loc[:, columns].head())
+\end{lstlisting}
+
+This uses \code{pd} and \code{dataset_dir} from the preceding page. For the
+finished plots, see page~\pageref{sec:zones} for the zone map and
+page~\pageref{sec:heatmap} for the demand matrix.
+
+\clearpage
+\subsection{Use a folder of your own}
+\label{sec:prepare}
+
+Once you have a folder with nodes and links, try those two maps before
+adding more layers. Include the other three tables to run the complete
+Tempe workflow on your dataset. Change \code{dataset_dir} in the notebook's
+load cell or the tutorial script, and use a fresh output folder if you want
+to keep the Tempe figures.
+
+\subsubsection*{Prepare the CSVs separately}
+
+The preparation workflow uses OSM2GMNS for nodes, links, and POIs, then
+GRID2DEMAND for zones and the demand table. Keep the finished CSVs together.
+The commands, Windows UTF-8 setup, and OpenStreetMap download
+troubleshooting are in the \prepguide.
+
+\subsubsection*{Check that demand IDs match the zones}
+
+Run this check after reading the files, using the \code{pd} and
+\code{dataset_dir} variables from page~\pageref{sec:data}. It should report
+an empty list of unknown IDs and zero duplicate OD pairs for Tempe.
+
+\begin{lstlisting}[language=Python]
+zone_ids = set(pd.read_csv(dataset_dir / "zone.csv")["zone_id"])
+demand = pd.read_csv(dataset_dir / "demand.csv")
+
+used_ids = set(demand["o_zone_id"]) | set(demand["d_zone_id"])
+print("Unknown zone IDs", sorted(used_ids - zone_ids))
+print("Repeated pairs", demand.duplicated(
+    ["o_zone_id", "d_zone_id"]
+).sum())
+\end{lstlisting}
+
+Keep identifier values consistent across CSVs. If an ID has leading zeroes,
+inspect how the values load before joining. For a basic map, check link endpoint IDs against
+\code{node_id}. For WKT data, make sure the entire geometry appears in one
+CSV field and that all layers use the same coordinate system.
+
+\subsubsection*{Other supported files}
+
+Use \code{location.csv} with \code{x_coord} and \code{y_coord} for individual
+points. The current \code{lane.csv}, \code{movement.csv}, and
+\code{geometry.csv} plotting functions use polygon boundaries in
+\code{geometry}. See the function reference on page~\pageref{sec:reference}.
+
+
+\clearpage
+\section{Explore the network}
+\label{sec:network}
+\subsection{Open the interactive map}
+\label{sec:load}
+
+Run this setup from the repository root to follow the manual examples in a
+Python session. Later listings reuse \code{network}, \code{dataset_dir},
+\code{output_dir}, \code{p4g}, and \code{plt} from this listing.
+
+\begin{lstlisting}[language=Python]
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import plot4gmns as p4g
+
+dataset_dir = Path("datasets/Tempe").resolve()
+output_dir = Path("build/plot4gmns-manual").resolve()
+output_dir.mkdir(parents=True, exist_ok=True)
+
+network = p4g.generate_multi_network_from_csv(
+    dataset_dir, output_dir=output_dir, kepler_map=True
+)
+\end{lstlisting}
+
+Open \path{build/plot4gmns-manual/p4g_fig_results/plot4gmns_vis_map.html}.
+Pan and zoom in the map, then toggle the road or POI layers in the left panel.
+Turn off the POI layer to trace the street network through dense areas.
+
+\guidefigure[0.98\linewidth]{interactive_map.png}{
+  The Tempe network in Kepler.gl. The sidebar lists the layers, and the map
+  shows roads and points of interest on the CARTO Dark Matter basemap.
+  Map data \textcopyright{} OpenStreetMap contributors.
+}
+
+\clearpage
+\subsection{Map the nodes and road links}
+\label{sec:layers}
+
+Begin with separate maps to see whether the component layers cover the same
+area. A node marks a location in the network. A link follows the line geometry
+of a road segment between nodes.
+
+\begin{lstlisting}[language=Python]
+p4g.show_gmns_nodes(network, output_dir=output_dir)
+p4g.show_gmns_links(network, output_dir=output_dir)
+\end{lstlisting}
+
+\noindent
+\guidepanel{network_nodes.png}{Points at intersections and road endpoints in central Tempe.}
+\hfill
+\guidepanel{network_links.png}{Link geometries reveal the street pattern and curving road segments.}
+\par\medskip
+
+\subsubsection*{Use the two views together}
+
+\begin{itemize}
+  \item Compare the same part of the road grid in both figures. Node points
+    should follow the street structure.
+  \item If a group of lines appears far from the points, check that link WKT
+    and node coordinates use the same coordinate system.
+  \item To check specific endpoints, use \code{from_node_id} and
+    \code{to_node_id} to look up the link's nodes in \code{node.csv}.
+\end{itemize}
+
+The two default files are \code{network_nodes.png} and
+\code{network_links.png}. To combine the layers on one set of axes, see
+page~\pageref{sec:overlay}.
+
+\clearpage
+\subsection{Locate points of interest}
+\label{sec:pois}
+
+Use the POI layer to see the footprints of buildings, parks, and other
+places recorded in \code{poi.csv}. The plot uses geographic outlines stored
+as WKT polygons. A single place can have multiple polygons.
+
+\begin{lstlisting}[language=Python]
+p4g.show_gmns_poi(network, output_dir=output_dir)
+\end{lstlisting}
+
+\guidefigure{network_pois.png}{
+  POI footprints in central Tempe. Large parks and areas with closely spaced
+  buildings are easy to distinguish in the outline layer.
+}
+
+\subsubsection*{Check the area shown}
+
+Compare \code{network_pois.png} with the road map. If places appear far away
+from the street network, inspect \code{geometry} in the POI table for
+invalid coordinates or a different coordinate system. If you want to
+highlight only selected categories, use the filter on
+page~\pageref{sec:poi-types}.
+
+\clearpage
+\subsection{View the analysis zones}
+\label{sec:zones}
+
+The zone layer shows the polygons used to group trip origins and
+destinations. In Tempe, GRID2DEMAND created a grid and retained the cells in
+the prepared network. Use this map to understand the area covered by the
+demand matrix.
+
+\begin{lstlisting}[language=Python]
+p4g.show_gmns_zones(network, output_dir=output_dir)
+\end{lstlisting}
+
+\guidefigure{network_zones.png}{
+  The 84 analysis zones in the prepared Tempe network. Each polygon has a
+  \code{zone_id} that can appear as an origin or destination in the demand table.
+}
+
+The plot outlines the zone geometry. You can inspect the identifiers from
+the loaded table, then match them to labels on the heatmap.
+
+\begin{lstlisting}[language=Python]
+print(network.zone.value[["zone_id"]].head())
+\end{lstlisting}
+
+If only the zone map is missing, check for a valid WKT polygon in
+\code{geometry} or \code{boundary} in \code{zone.csv}.
+
+\clearpage
+\section{Filter and compare road attributes}
+\label{sec:filters}
+\subsection{Show roads for a travel mode}
+\label{sec:mode}
+
+The mode filter reads the \code{allowed_uses} column in \code{link.csv}. A
+link can list several modes as semicolon-separated tokens. The filter
+matches complete tokens. The prepared Tempe links all record \code{auto}.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_modes(network, modes=["auto"], output_dir=output_dir)
+\end{lstlisting}
+
+\guidefigure{network_by_mode.png}{
+  The gallery's all-mode view of the prepared Tempe road network. All links
+  are marked \code{auto} in this export, so the auto filter covers the same
+  roads.
+}
+
+Use \code{modes=["all"]} to view the full road network. With a multimodal
+input file, pass the mode labels you want as a list. The bicycle example on
+page~\pageref{sec:bike-capacity} uses an export that includes bike links.
+
+\clearpage
+\subsection{Locate signalized intersections}
+\label{sec:signals}
+
+The \code{ctrl_type} column in \code{node.csv} describes intersection
+control where a value is available. Tempe records signalized locations with
+the label \code{signal}. Use the same spelling as the label in your input
+table.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_node_types(
+    network, ctrl_type=["signal"], output_dir=output_dir
+)
+\end{lstlisting}
+
+\guidefigure{network_by_node_type.png}{
+  Red diamond markers highlight Tempe nodes labeled \code{signal}.
+  The surrounding streets give each signal geographic context.
+}
+
+The prepared file contains 383 node rows with the \code{signal} label. To
+see which other labels exist in a network, inspect the loaded column with
+\code{network.node.value["ctrl_type"].value_counts()}. Blank entries have
+no recorded control type.
+
+\clearpage
+\subsection{Choose links by length}
+\label{sec:length}
+
+Use a length range to focus on road segments of similar size. In the
+prepared Tempe file, \code{length} is expressed in metres. Both bounds are
+included in the selection.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_link_length(
+    network, min_length=10, max_length=50, output_dir=output_dir
+)
+\end{lstlisting}
+
+\guidefigure{network_by_link_length.png}{
+  Tempe links between 10 and 50 metres in the central map extent.
+  Points of interest provide background context.
+}
+
+\subsubsection*{Try a wider range}
+
+Change \code{max_length} to 100 and run the call again. The full Tempe file
+contains 3,570 links in the first range and 9,474 links in the wider range.
+The figure shows the links selected by the filter within the plotted area.
+
+When comparing saved results, change the output directory or use a custom
+filename. Both calls use \code{network_by_link_length.png} by default.
+
+\clearpage
+\subsection{Choose links by lane count or speed}
+\label{sec:ranges}
+
+Use the lane filter for the number of recorded lanes on a link. Use the
+free-flow speed filter for the value in \code{free_speed}, recorded in
+kilometres per hour in the Tempe export. A link with a missing value falls
+outside the corresponding numeric range.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_link_lanes(
+    network, min_lanes=1, max_lanes=3, output_dir=output_dir
+)
+p4g.show_network_by_link_free_speed(
+    network, min_free_speed=10, max_free_speed=40, output_dir=output_dir
+)
+\end{lstlisting}
+
+\noindent
+\guidepanel{network_by_link_lane.png}{Tempe links with one to three recorded lanes.}
+\hfill
+\guidepanel{network_by_link_free_speed.png}{Tempe links with free-flow speed from 10 to 40 kilometres per hour.}
+\par\medskip
+
+\subsubsection*{Choose meaningful values for your study}
+
+The lane count describes the link record. If a road has separate links in
+each direction, check how lanes are recorded before comparing directions.
+Free-flow speed is an input attribute for the link. Use measured speed data
+if the study requires observations.
+
+If a filter returns an empty view, inspect the available values in the
+\code{lanes} or \code{free_speed} column before changing the bounds.
+Page~\pageref{sec:distributions} shows how to compare all populated values
+without choosing a range.
+
+\clearpage
+\subsection{Compare lane counts and free-flow speeds}
+\label{sec:distributions}
+
+A distribution map changes line width according to a link attribute.
+Use the accompanying legend to interpret the widths in each figure.
+The lane and free-speed plots use finite, non-negative values and report
+how many links they omit.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_link_lane_distribution(network, output_dir=output_dir)
+p4g.show_network_by_link_free_speed_distribution(
+    network, output_dir=output_dir
+)
+\end{lstlisting}
+
+\noindent
+\guidepanel{network_by_link_lane_distribution.png}{Wider strokes show links with more recorded lanes.}
+\hfill
+\guidepanel{network_by_link_free_speed_distribution.png}{Wider strokes show links with higher recorded free-flow speeds.}
+\par\medskip
+
+\subsubsection*{Check coverage before reading the pattern}
+
+Tempe has lane values on 7,948 of its 16,035 links and free-flow speed values
+on 12,685 links. Check the legend and the omission message before
+interpreting sparse areas. The base road map on page~\pageref{sec:layers}
+shows links across the same area.
+
+The maps save separate PNGs. For road capacity, use an export with valid
+\code{capacity} values as discussed on page~\pageref{sec:bike-capacity}.
+
+\clearpage
+\section{Plot points of interest and demand}
+\label{sec:demand}
+\subsection{Highlight apartments and parks}
+\label{sec:poi-types}
+
+Use a POI type filter to highlight specific kinds of places. Plot4GMNS looks
+for the requested labels across the \code{building}, \code{amenity}, and
+\code{leisure} columns in \code{poi.csv}.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_by_poi_types(
+    network, poi_type=["apartments", "park"], output_dir=output_dir
+)
+\end{lstlisting}
+
+\guidefigure{network_by_poi_type.png}{
+  Apartments and parks are highlighted within the central Tempe road network.
+  Compare this selection with the complete POI view on
+  page~\pageref{sec:pois}.
+}
+
+Try one label at a time to see how the geographic pattern changes. Use the
+actual labels in the CSV, for example \code{apartments} from \code{building}
+or \code{park} from \code{leisure}. The result is saved as
+\code{network_by_poi_type.png}.
+
+\clearpage
+\subsection{Read the zone-to-zone demand heatmap}
+\label{sec:heatmap}
+
+The matrix has origin zone IDs on the rows and destination zone IDs on the
+columns. The color scale describes the estimated volume between each pair.
+Use the same zone IDs from \code{zone.csv} to connect a cell to the zone map.
+
+\begin{lstlisting}[language=Python]
+p4g.show_network_demand_matrix_heatmap(network, output_dir=output_dir)
+\end{lstlisting}
+
+\guidefigure{network_by_demand_matrix_heatmap.png}{
+  The full Tempe demand matrix. Brighter cells toward the lower right
+  correspond to larger estimated volumes, as indicated by the color scale.
+}
+
+To read one cell, use its row as the origin and its column as the
+destination. Read the cell color against the scale. For a small study area,
+set \code{annot=True} to print values in the cells. For the full Tempe
+matrix the color scale is easier to read.
+
+The heatmap uses \code{o_zone_id}, \code{d_zone_id}, and \code{volume}.
+For a spatial flow view, see page~\pageref{sec:od-flow}.
+
+
+\clearpage
+\section{Customize a figure}
+\label{sec:customize}
+\subsection{Overlay layers and save a custom PNG}
+\label{sec:overlay}
+
+A plotting function can add a layer to an existing Matplotlib figure. Pass
+that figure as \code{fig_obj}. Start from a fresh network for a complete
+base layer, since filters can leave the loaded network with a selected
+set of links, nodes, or places.
+
+\begin{lstlisting}[language=Python]
+base_network = p4g.generate_multi_network_from_csv(dataset_dir)
+
+figure = p4g.show_gmns_links(base_network, isSave2png=False)
+figure.axes[0].set_title("Tempe links and points of interest")
+p4g.show_gmns_poi(base_network, fig_obj=figure, isSave2png=False)
+figure.savefig(output_dir / "tempe_links_and_pois.png", dpi=200)
+\end{lstlisting}
+
+\noindent
+\guidepanel{network_links_and_pois.png}{Road links and POI footprints on the same axes.}
+\hfill
+\guidepanel{network_links_combine.png}{Nodes on the road network reveal how the two layers align.}
+\par\medskip
+
+\subsubsection*{Control the title and save location}
+
+Plot4GMNS keeps an existing title when you supply the figure to a plotting
+call. The example sets the title before adding the second layer. It also
+uses \code{isSave2png=False} so the only export is the file named in
+\code{savefig()}. This custom file is written directly to
+\code{output_dir}.
+
+The layer calls return a Matplotlib \code{Figure}. For the demand heatmap,
+use \code{plt.gcf()} immediately after the plotting call to get its figure
+for a custom export.
+
+\clearpage
+\subsection{Change colors and marker sizes}
+\label{sec:style}
+
+The style belongs to the loaded network. Set its properties before plotting.
+Use a separately loaded network when comparing styles, so the original
+network retains the settings used for earlier figures.
+
+\begin{lstlisting}[language=Python]
+styled_network = p4g.generate_multi_network_from_csv(dataset_dir)
+styled_network.style.node_style.size = 3
+styled_network.style.link_style.linecolor = "green"
+styled_network.style.poi_style.facecolor = "gray"
+
+styled_figure = p4g.show_network_by_modes(
+    styled_network, isSave2png=False
+)
+styled_figure.savefig(output_dir / "tempe_styled_roads.png", dpi=200)
+\end{lstlisting}
+
+\guidefigure[0.83\linewidth]{network_by_mode2.png}{
+  A styled Tempe view with green road links, gray POI footprints, and
+  small node markers.
+}
+
+\begin{tabularx}{\linewidth}{@{}P{0.36\linewidth}Y@{}}
+\toprule
+\textbf{Style property} & \textbf{What to change} \\
+\midrule
+\code{style.figure_size} & Figure width and height in inches. \\
+\code{style.dpi} & Default resolution in dots per inch. \\
+\code{style.cmap} & The colormap used by plots such as the demand heatmap. \\
+\code{style.link_style.linewidth} & The width used for an ordinary road link. \\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{Work with other network exports}
+\label{sec:other}
+\subsection{Plot bike links and link capacity}
+\label{sec:bike-capacity}
+
+Use these examples with an export that has the corresponding input values.
+The prepared Tempe CSVs used in the tutorial list \code{auto} in
+\code{allowed_uses} and leave \code{capacity} blank. The figures below come
+from separate Tempe exports.
+
+\noindent
+\guidepanel{network_by_bike_mode.png}{Bike links from a bicycle-enabled Tempe export.}
+\hfill
+\guidepanel{network_by_link_capacity_distribution.png}{Capacity widths using values supplied by OSM2GMNS defaults.}
+\par\medskip
+
+\subsubsection*{Use a bicycle-enabled network}
+
+Use \code{modes=["bike"]} with \code{show_network_by_modes}. In
+\code{allowed_uses}, check that some links have the exact \code{bike}
+token. Use \code{modes=["all"]} to see the full extent of the export.
+
+\subsubsection*{Show an available capacity field}
+
+Call \code{show_network_by_link_capacity_distribution} on a network with
+finite, non-negative \code{capacity} values. The legend gives the range of
+values used in the plot. If your capacity values are model defaults, label
+that source when sharing the figure. Record the capacity units from
+the export alongside the figure.
+
+\clearpage
+\subsection{Use facility types and POI trip fields}
+\label{sec:optional-fields}
+
+Link-type filtering uses \code{facility_type} when present, with
+\code{link_type} as a fallback. For example, the Tempe file includes
+\code{secondary} and \code{tertiary} roads. The current type filter adds
+matching geometries to the stored selection. Clear the selection on a
+separately loaded network before filtering.
+
+\begin{lstlisting}[language=Python]
+type_network = p4g.generate_multi_network_from_csv(dataset_dir)
+type_network.link.link_coords.clear()
+p4g.show_network_by_link_types(
+    type_network, link_types=["secondary", "tertiary"], output_dir=output_dir
+)
+\end{lstlisting}
+
+\guidefigure[0.83\linewidth]{network_by_link_type.png}{
+  Secondary and tertiary road links in central Tempe.
+}
+
+\subsubsection*{Plot trip production and attraction by place}
+
+Use \code{show_network_by_poi_production_distribution} for trips produced
+at individual POIs and \code{show_network_by_poi_attraction_distribution}
+for trips attracted to them. Supply the corresponding numeric
+\code{production} or \code{attraction} column in \code{poi.csv}.
+Fields with the same names in \code{zone.csv} apply to entire zones.
+
+\clearpage
+\subsection{Draw spatial origin-destination flows}
+\label{sec:od-flow}
+
+An origin-destination (OD) flow plot uses the line geometry attached to
+each demand pair. Supply a WKT \code{LINESTRING} in \code{geometry}
+for the pairs with positive \code{volume}. The tutorial's prepared Tempe
+table has the three columns needed for the heatmap. The example below
+shows what a flow view looks like after lines are supplied.
+
+\begin{lstlisting}[language=Python]
+if network.demand_loaded and network.demand.value["volume"].gt(0).any():
+    p4g.show_network_by_demand_OD(
+        network, load_zone=network.zone_loaded, output_dir=output_dir
+    )
+\end{lstlisting}
+
+\guidefigure{network_by_demand_od.png}{
+  The 150 largest interzone flows in an illustrated Tempe export. Each
+  orange line connects two zone centroids. Line thickness represents
+  volume within the displayed set.
+}
+
+The plot uses the lines in the loaded demand file. To focus on the largest
+flows, supply the subset you want to show. Set \code{load_network=True}
+to add the street and POI layers when they are available. Use a freshly
+loaded network for a full background.
+
+\clearpage
+\section{Troubleshoot and look up plotting functions}
+\label{sec:troubleshooting}
+\subsection{Diagnose a missing map or plot}
+
+Start by checking the location printed by the script or notebook. Then
+match the symptom to the data or environment used by that plot.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{0.29\linewidth}Y@{}}
+\toprule
+\textbf{Symptom} & \textbf{What to check} \\
+\midrule
+Python cannot import Plot4GMNS or a dependency &
+Run from the checkout with the dependencies installed. In a notebook,
+select the matching Python kernel. See page~\pageref{sec:quickstart}. \\
+The notebook cannot find Tempe &
+Run it from the checkout root or its \code{tutorial} folder.
+Confirm the five CSVs are in \path{datasets/Tempe/}. \\
+A requested layer is unavailable &
+Check the CSV name, required columns, and WKT. Inspect the relevant load
+flag, such as \code{network.link_loaded} or \code{network.POI_loaded}. \\
+A mode or type filter returns no matches &
+Inspect the exact recorded values. For mode filters, check the tokens in
+\code{allowed_uses}. Check the corresponding type column for other filters. \\
+A range or distribution looks sparse &
+Inspect the numeric range and the number of populated values. Read any
+message about omitted links. \\
+The Kepler.gl basemap is blank &
+Open the exported HTML in a browser. If the layer controls appear, check
+whether the browser can load the selected basemap tiles. \\
+The heatmap works but the flow map is missing &
+Check that positive-volume rows in \code{demand.csv} have usable
+\code{LINESTRING} geometry. See page~\pageref{sec:od-flow}. \\
+The latest PNG is hard to find &
+Create the intended \code{output_dir} first, then look in its
+\code{p4g_fig_results} subfolder. Check the export message for the exact path. \\
+\bottomrule
+\end{tabularx}\par
+}
+
+To check which Python environment the notebook is using, run the following
+in a separate cell. Compare the executable with the one in the terminal.
+
+\begin{lstlisting}[language=Python]
+import sys
+from pathlib import Path
+
+print(sys.executable)
+print(Path.cwd())
+\end{lstlisting}
+
+When asking for help, include the plot function, data folder, relevant
+column names, and the printed error message. Use the
+\href{https://github.com/xyluo25/plot4gmns/issues}{Plot4GMNS issue tracker}.
+
+\clearpage
+\subsection{Plotting reference and migration}
+\label{sec:reference}
+
+To reuse examples from the May 2021 manual, match the original task to the
+current call below. The archived PDF is in the repository's user guide folder.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{0.32\linewidth}Y@{}}
+\toprule
+\textbf{Older call or task} & \textbf{Current workflow} \\
+\midrule
+\code{readNetwork()} & Load a CSV folder with
+\code{generate_multi_network_from_csv}. \\
+\code{showNetByAllMode()} & Use \code{show_network_by_modes} with the
+labels in \code{allowed_uses}. \\
+\code{showNetByNodeAttr()} & Use \code{show_network_by_node_types} for
+\code{ctrl_type}. Inspect other node attributes in the source table. \\
+\code{showNetByLinkAttr()} & Use the mode, type, length, lane, or
+free-speed filters. For a width-based view, use a link distribution. \\
+\code{showNetByPOIAttr()} & Use \code{show_network_by_poi_types} or a
+per-POI trip distribution. \\
+Zone demand or flow maps & Use \code{show_network_demand_matrix_heatmap}
+or \code{show_network_by_demand_OD}. \\
+Counts, ranges, or zone lookups & Use \code{value_counts()},
+\code{describe()}, and ID lookups on the loaded pandas tables. \\
+\code{savefig={...}} & Use \code{output_dir} for the default PNG or
+\code{Figure.savefig()} for a custom filename. \\
+\bottomrule
+\end{tabularx}\par
+}
+
+\subsubsection*{Additional layer calls}
+
+\begin{tabularx}{\linewidth}{@{}P{0.36\linewidth}Y@{}}
+\toprule
+\textbf{Layer} & \textbf{Function} \\
+\midrule
+Locations & \code{show_gmns_location} \\
+Lanes and movements & \code{show_gmns_lanes}, \code{show_gmns_movements} \\
+Other geometry & \code{show_gmns_geometries} \\
+\bottomrule
+\end{tabularx}
+
+For agent traces from older studies, use the archived workflow and its
+\code{input_agent.csv} schema. The current OD flow plot uses aggregate
+travel demand from \code{demand.csv}.
+
+\subsubsection*{Project links and attribution}
+
+Chen, J., Cui, Z., and Luo, X. \textit{Plot4GMNS} (version 0.1.4)
+[Computer software]. Include the version you used when citing the package.
+\href{https://github.com/xyluo25/plot4gmns}{Repository and README}.
+\href{https://github.com/zephyr-data-specs/GMNS}{GMNS specification}.
+
+Tempe maps use data \textcopyright{}
+\href{https://www.openstreetmap.org/copyright}{OpenStreetMap contributors}.
+The interactive preview uses the
+\href{https://docs.carto.com/faqs/carto-basemaps}{CARTO Dark Matter basemap}.
+
+\end{document}
